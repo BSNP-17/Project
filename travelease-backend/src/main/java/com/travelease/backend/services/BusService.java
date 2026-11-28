@@ -3,7 +3,7 @@ package com.travelease.backend.services;
 import com.travelease.backend.dto.BusRequest;
 import com.travelease.backend.models.Bus;
 import com.travelease.backend.repositories.BusRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -15,8 +15,11 @@ import java.util.stream.Collectors;
 @Service
 public class BusService {
 
-    @Autowired
-    private BusRepository busRepository;
+    private final BusRepository busRepository;
+
+    public BusService(BusRepository busRepository) {
+        this.busRepository = busRepository;
+    }
 
     public List<Bus> searchBuses(String from, String to, String date) {
         // 1. Convert the string date (e.g., "2026-04-05") into a LocalDate
@@ -60,7 +63,7 @@ public class BusService {
         return busRepository.findAll();
     }
 
-    public Bus getBusById(String id) {
+    public Bus getBusById(@NonNull String id) {
         return busRepository.findById(id).orElseThrow(() -> new RuntimeException("Bus not found"));
     }
 }

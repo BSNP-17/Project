@@ -4,7 +4,6 @@ import com.travelease.backend.models.Bus;
 import com.travelease.backend.models.User;
 import com.travelease.backend.repositories.BusRepository;
 import com.travelease.backend.repositories.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,9 +18,16 @@ import java.util.concurrent.ThreadLocalRandom;
 @Component
 public class DataSeeder implements CommandLineRunner {
 
-    @Autowired private UserRepository userRepository;
-    @Autowired private BusRepository busRepository;
-    @Autowired private PasswordEncoder passwordEncoder;
+    private final UserRepository userRepository;
+    private final BusRepository busRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public DataSeeder(UserRepository userRepository, BusRepository busRepository,
+                      PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.busRepository = busRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
 
     // =====================================================
     //   Admin credentials loaded from application.properties

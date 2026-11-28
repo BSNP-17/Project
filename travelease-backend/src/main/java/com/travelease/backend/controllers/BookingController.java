@@ -5,8 +5,8 @@ import com.travelease.backend.dto.BookingResponse;
 import com.travelease.backend.dto.CartCheckoutRequest;
 import com.travelease.backend.models.Booking;
 import com.travelease.backend.services.BookingService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.NonNull;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
@@ -18,8 +18,11 @@ import java.util.List;
 @CrossOrigin(origins = "*")
 public class BookingController {
 
-    @Autowired
-    private BookingService bookingService;
+    private final BookingService bookingService;
+
+    public BookingController(BookingService bookingService) {
+        this.bookingService = bookingService;
+    }
 
     // ==========================================
     // 1. NEW: CART CHECKOUT ENDPOINT
@@ -70,12 +73,12 @@ public class BookingController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<BookingResponse> getBookingById(@PathVariable String id) {
+    public ResponseEntity<BookingResponse> getBookingById(@PathVariable @NonNull String id) {
         return ResponseEntity.ok(bookingService.getBookingById(id));
     }
 
     @PostMapping("/cancel/{id}")
-    public ResponseEntity<?> cancelBooking(@PathVariable String id) {
+    public ResponseEntity<?> cancelBooking(@PathVariable @NonNull String id) {
         try {
             bookingService.cancelBooking(id);
             return ResponseEntity.ok("Booking cancelled successfully");

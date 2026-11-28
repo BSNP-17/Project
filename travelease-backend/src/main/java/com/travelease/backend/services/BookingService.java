@@ -10,25 +10,30 @@ import com.travelease.backend.models.User;
 import com.travelease.backend.repositories.BookingRepository;
 import com.travelease.backend.repositories.BusRepository;
 import com.travelease.backend.repositories.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
 public class BookingService {
 
-    @Autowired
-    private BookingRepository bookingRepository;
-    @Autowired
-    private BusRepository busRepository;
-    @Autowired
-    private UserRepository userRepository;
+    private final BookingRepository bookingRepository;
+    private final BusRepository busRepository;
+    private final UserRepository userRepository;
+
+    public BookingService(BookingRepository bookingRepository, BusRepository busRepository,
+                          UserRepository userRepository) {
+        this.bookingRepository = bookingRepository;
+        this.busRepository = busRepository;
+        this.userRepository = userRepository;
+    }
 
     // --- CART CHECKOUT LOGIC ---
     
@@ -39,7 +44,7 @@ public class BookingService {
 
         // STEP 1: Verify all seats in the cart are still available
         for (CartItemDto item : request.getCartItems()) {
-            Bus bus = busRepository.findById(item.getBusId())
+            Bus bus = busRepository.findById(Objects.requireNonNull(item.getBusId(), "busId is required"))
                     .orElseThrow(() -> new RuntimeException("Bus not found"));
 
             if (bus.getAvailableSeats() < item.getSelectedSeats().size()) {
@@ -58,7 +63,8 @@ public class BookingService {
         List<BookingResponse> completedBookings = new ArrayList<>();
         
         for (CartItemDto item : request.getCartItems()) {
-            Bus bus = busRepository.findById(item.getBusId()).get();
+            Bus bus = busRepository.findById(Objects.requireNonNull(item.getBusId(), "busId is required"))
+                    .orElseThrow(() -> new RuntimeException("Bus not found"));
 
             // 1. Update Bus Inventory
             bus.setAvailableSeats(bus.getAvailableSeats() - item.getSelectedSeats().size());
@@ -92,7 +98,7 @@ public class BookingService {
 
     @Transactional
     public Booking createBooking(BookingRequest request, String userEmail) {
-        Bus bus = busRepository.findById(request.getBusId())
+        Bus bus = busRepository.findById(Objects.requireNonNull(request.getBusId(), "busId is required"))
                 .orElseThrow(() -> new RuntimeException("Bus not found"));
 
         User user = userRepository.findByEmail(userEmail)
@@ -128,14 +134,14 @@ public class BookingService {
     }
 
     @Transactional
-    public Booking confirmBooking(String bookingId, String transactionId) {
+    public Booking confirmBooking(@NonNull String bookingId, String transactionId) {
         Booking booking = findBookingEntity(bookingId);
 
         if (!"PENDING".equals(booking.getStatus())) {
             return booking; 
         }
 
-        Bus bus = busRepository.findById(booking.getBusId())
+        Bus bus = busRepository.findById(Objects.requireNonNull(booking.getBusId(), "busId is required"))
                 .orElseThrow(() -> new RuntimeException("Bus not found"));
 
         if (bus.getAvailableSeats() < booking.getSeatsBooked()) {
@@ -157,11 +163,11 @@ public class BookingService {
     }
 
     @Transactional
-    public void cancelBooking(String bookingId) {
+    public void cancelBooking(@NonNull String bookingId) {
         Booking booking = findBookingEntity(bookingId); 
 
         if ("CONFIRMED".equals(booking.getStatus())) {
-            Bus bus = busRepository.findById(booking.getBusId())
+            Bus bus = busRepository.findById(Objects.requireNonNull(booking.getBusId(), "busId is required"))
                     .orElseThrow(() -> new RuntimeException("Bus not found"));
             
             bus.setAvailableSeats(bus.getAvailableSeats() + booking.getSeatsBooked());
@@ -190,12 +196,12 @@ public class BookingService {
                 .collect(Collectors.toList());
     }
 
-    public BookingResponse getBookingById(String id) {
+    public BookingResponse getBookingById(@NonNull String id) {
         Booking booking = findBookingEntity(id);
         return mapToResponse(booking);
     }
 
-    private Booking findBookingEntity(String id) {
+    private Booking findBookingEntity(@NonNull String id) {
         Booking booking = bookingRepository.findByBookingId(id)
                 .stream().findFirst()
                 .orElse(null);
@@ -217,7 +223,8 @@ public class BookingService {
         response.setTotalAmount(booking.getTotalAmount());
         response.setStatus(booking.getStatus());
 
-        busRepository.findById(booking.getBusId()).ifPresent(bus -> {
+        busRepository.findById(Objects.requireNonNull(booking.getBusId(), "busId is required"))
+                .ifPresent(bus -> {
             response.setBusName(bus.getOperator());
             response.setSource(bus.getFromCity());
             response.setDestination(bus.getToCity());

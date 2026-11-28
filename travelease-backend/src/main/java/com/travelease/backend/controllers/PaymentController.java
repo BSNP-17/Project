@@ -5,11 +5,11 @@ import com.travelease.backend.dto.PaymentResponse;
 import com.travelease.backend.models.Payment;
 import com.travelease.backend.repositories.PaymentRepository;
 import com.travelease.backend.services.BookingService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 
 @RestController
@@ -17,11 +17,13 @@ import java.util.UUID;
 @CrossOrigin(origins = "*")
 public class PaymentController {
     
-    @Autowired
-    private PaymentRepository paymentRepository;
+    private final PaymentRepository paymentRepository;
+    private final BookingService bookingService;
 
-    @Autowired
-    private BookingService bookingService;
+    public PaymentController(PaymentRepository paymentRepository, BookingService bookingService) {
+        this.paymentRepository = paymentRepository;
+        this.bookingService = bookingService;
+    }
 
     @PostMapping("/process")
     public ResponseEntity<PaymentResponse> processPayment(@RequestBody PaymentRequest request) {
@@ -39,7 +41,9 @@ public class PaymentController {
             paymentRepository.save(payment);
 
             // Confirm the booking using the service
-            bookingService.confirmBooking(request.getBookingId(), payment.getTransactionId());
+            bookingService.confirmBooking(
+                    Objects.requireNonNull(request.getBookingId(), "bookingId is required"),
+                    payment.getTransactionId());
 
             return ResponseEntity.ok(new PaymentResponse("SUCCESS", payment.getTransactionId(), "Payment processed successfully"));
         } catch (Exception e) {

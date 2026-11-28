@@ -7,7 +7,7 @@ import com.travelease.backend.models.User;
 import com.travelease.backend.repositories.BookingRepository;
 import com.travelease.backend.repositories.BusRepository;
 import com.travelease.backend.repositories.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.NonNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -16,16 +16,23 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/api/admin")
 @CrossOrigin(origins = "*")
 public class AdminController {
 
-    @Autowired private UserRepository userRepository;
-    @Autowired private BusRepository busRepository;
-    @Autowired private BookingRepository bookingRepository;
+    private final UserRepository userRepository;
+    private final BusRepository busRepository;
+    private final BookingRepository bookingRepository;
+
+    public AdminController(UserRepository userRepository, BusRepository busRepository,
+                           BookingRepository bookingRepository) {
+        this.userRepository = userRepository;
+        this.busRepository = busRepository;
+        this.bookingRepository = bookingRepository;
+    }
 
     // ==================== DASHBOARD ====================
 
@@ -37,7 +44,8 @@ public class AdminController {
         long bookingsCount = bookingRepository.count();
         // Only sum from bookings - no findAll() on buses
         double totalRevenue = bookingRepository.findAll().stream()
-                .mapToDouble(Booking::getTotalAmount).sum();
+                .filter(Objects::nonNull)
+                .mapToDouble(booking -> booking.getTotalAmount()).sum();
         return ResponseEntity.ok(new DashboardStats(usersCount, busesCount, bookingsCount, totalRevenue));
     }
 
@@ -70,7 +78,7 @@ public class AdminController {
 
     @DeleteMapping("/buses/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> deleteBus(@PathVariable String id) {
+    public ResponseEntity<Void> deleteBus(@PathVariable @NonNull String id) {
         busRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }
@@ -89,7 +97,7 @@ public class AdminController {
 
     @DeleteMapping("/bookings/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> cancelBooking(@PathVariable String id) {
+    public ResponseEntity<Void> cancelBooking(@PathVariable @NonNull String id) {
         bookingRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }
@@ -108,7 +116,7 @@ public class AdminController {
 
     @DeleteMapping("/users/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> deleteUser(@PathVariable String id) {
+    public ResponseEntity<Void> deleteUser(@PathVariable @NonNull String id) {
         userRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }

@@ -36,7 +36,7 @@ Project/
 ### Prerequisites
 
 - Node.js >= 18
-- Java 17+
+- Java 25+
 - Maven
 - MongoDB (running locally or MongoDB Atlas)
 

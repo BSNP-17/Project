@@ -4,7 +4,6 @@ import com.travelease.backend.models.Review;
 import com.travelease.backend.models.User;
 import com.travelease.backend.repositories.ReviewRepository;
 import com.travelease.backend.repositories.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -18,11 +17,13 @@ import java.util.List;
 @CrossOrigin(origins = "*")
 public class ReviewController {
 
-    @Autowired
-    private ReviewRepository reviewRepository;
+    private final ReviewRepository reviewRepository;
+    private final UserRepository userRepository;
 
-    @Autowired
-    private UserRepository userRepository;
+    public ReviewController(ReviewRepository reviewRepository, UserRepository userRepository) {
+        this.reviewRepository = reviewRepository;
+        this.userRepository = userRepository;
+    }
 
     @GetMapping("/{busId}")
     public ResponseEntity<List<Review>> getBusReviews(@PathVariable String busId) {

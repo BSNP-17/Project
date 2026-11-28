@@ -2,25 +2,27 @@ package com.travelease.backend.controllers;
 
 import com.travelease.backend.models.Bus;
 import com.travelease.backend.repositories.BusRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/buses")
 @CrossOrigin(origins = "http://localhost:5173") 
 public class BusController {
 
-    @Autowired
-    private BusRepository busRepository;
+    private final BusRepository busRepository;
+
+    public BusController(BusRepository busRepository) {
+        this.busRepository = busRepository;
+    }
 
     @GetMapping("/search")
     public ResponseEntity<List<Bus>> searchBuses(
@@ -45,7 +47,7 @@ public class BusController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Bus> getBusById(@PathVariable String id) {
+    public ResponseEntity<Bus> getBusById(@PathVariable @NonNull String id) {
         return busRepository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());

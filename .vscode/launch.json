@@ -1,0 +1,14 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "TravelEase Backend",
+            "request": "launch",
+            "mainClass": "com.travelease.backend.TraveleaseBackendApplication",
+            "projectName": "travelease-backend",
+            "cwd": "${workspaceFolder}\\travelease-backend",
+            "preLaunchTask": "Java Debug: Maven Compile"
+        }
+    ]
+}
